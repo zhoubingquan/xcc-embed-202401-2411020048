@@ -1,0 +1,12 @@
+﻿[0 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=26.76 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[1 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=27.82 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[2 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=28.82 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[3 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=29.83 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[4 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=30.84 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[5 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=31.85 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[6 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=32.86 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[7 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=33.87 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[8 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=34.88 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[9 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=35.89 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[10 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=36.9 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6
+[11 s] status=STALE fresh=False stale=True sensor_ok=False last_env_age=37.91 seq=70 temp=23.0 humi=53.0 dev=2026-12-01 15:10:00 hist=6

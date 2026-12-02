@@ -1,48 +1,73 @@
 # =============================================
-# STM32CubeMX / Keil MDK 通用忽略规则
+#  STM32CubeMX / Keil MDK 通用忽略规则
+#  放在仓库根目录，对 lab01 ~ lab04 全部实验统一生效
 # =============================================
 
-# Keil MDK 编译输出文件
+# ---------- Keil MDK 编译输出文件 ----------
 *.hex
 *.elf
 *.axf
+*.bin
 *.o
 *.d
 *.crf
 *.lnp
 *.map
 *.scvd
-*.uvgui*
-*.uvopt*
 *.tra
 *.dep
+*.lst
+*.sct
+*.iex
+*.__i
+*._ii
+*.uvgui*
+*.uvopt*
 
-# 编译临时文件夹
+# Keil 生成的全量构建报告（每次编译内容都变）
+*.build_log.htm
+*.htm
+
+# ---------- 编译临时文件夹 ----------
 build/
 obj/
 Listings/
 Objects/
 
-# STM32CubeIDE
+# ---------- STM32CubeIDE ----------
 Debug/
 Release/
 .metadata/
 .cproject
 .project
 
-# CubeMX 临时备份
+# ---------- CubeMX 临时备份 ----------
 *.ioc.bak
 
-# OS 系统文件
-.DS_Store
-Thumbs.db
-
-# VSCode
-.vscode/
-.idea/
-
-# =============================
-# 新增：忽略STM32 HAL库驱动文件夹
-# =============================
+# ---------- ST HAL 驱动库与中间件 ----------
+# CubeMX 生成物，约 57 MB，打开 .ioc 点 GENERATE CODE 即可重建，不入库
 Drivers/
 Middlewares/
+
+# ---------- Python 上位机缓存（lab04）----------
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---------- 编译 / 烧录日志 ----------
+# 只忽略工程目录下的构建日志；lab04/evidence 里的验收日志必须保留
+/lab*/build.log
+/lab*/flash.log
+**/MDK-ARM/*.log
+**/MDK-ARM/*.build_log.htm
+
+# ---------- 系统文件 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 编辑器 ----------
+.vscode/
+.idea/
+*.swp
+*~

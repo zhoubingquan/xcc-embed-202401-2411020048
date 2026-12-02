@@ -1,0 +1,71 @@
+﻿{
+    "server_now":  "2026-12-01 15:10:01",
+    "mode":  "serial",
+    "simulate":  false,
+    "serial":  {
+                   "open":  true,
+                   "port":  "COM3",
+                   "baud":  115200,
+                   "last_rx_age_s":  1.01
+               },
+    "status":  {
+                   "code":  "OK",
+                   "fresh":  true,
+                   "stale":  false,
+                   "sensor_ok":  true,
+                   "reason":  "",
+                   "last_env_age_s":  1.01
+               },
+    "sample":  {
+                   "seq":  69,
+                   "device_time":  "2026-12-01 15:09:58",
+                   "temp":  23.0,
+                   "humi":  53.0,
+                   "recv_time":  "15:10:00",
+                   "recv_epoch":  1796109000.025
+               },
+    "history":  [
+                    {
+                        "seq":  65,
+                        "temp":  23.0,
+                        "humi":  55.0,
+                        "device_time":  "2026-12-01 15:09:50",
+                        "recv_epoch":  1796108992.091
+                    },
+                    {
+                        "seq":  66,
+                        "temp":  23.0,
+                        "humi":  55.0,
+                        "device_time":  "2026-12-01 15:09:52",
+                        "recv_epoch":  1796108994.12
+                    },
+                    {
+                        "seq":  67,
+                        "temp":  23.0,
+                        "humi":  55.0,
+                        "device_time":  "2026-12-01 15:09:54",
+                        "recv_epoch":  1796108995.971
+                    },
+                    {
+                        "seq":  68,
+                        "temp":  23.0,
+                        "humi":  54.0,
+                        "device_time":  "2026-12-01 15:09:56",
+                        "recv_epoch":  1796108997.997
+                    },
+                    {
+                        "seq":  69,
+                        "temp":  23.0,
+                        "humi":  53.0,
+                        "device_time":  "2026-12-01 15:09:58",
+                        "recv_epoch":  1796109000.025
+                    }
+                ],
+    "sync":  {
+                 "pending":  false,
+                 "id":  0,
+                 "last":  null
+             },
+    "boot":  null,
+    "build":  "NetEnv_Lab"
+}

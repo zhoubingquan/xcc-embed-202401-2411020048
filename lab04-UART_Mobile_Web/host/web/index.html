@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>NetEnv_Lab · ENV / STATION</title>
+<style>
+  :root {
+    --bg: #05070d;
+    --panel: rgba(8, 17, 30, 0.72);
+    --line: rgba(148, 178, 205, 0.13);
+    --line-strong: rgba(148, 178, 205, 0.24);
+    --text: #eaf3fb;
+    --muted: #8197ab;
+    --dim: #54697d;
+    --teal: #5eead4;
+    --teal-soft: #2dd4bf;
+    --blue: #60a5fa;
+    --ok: #34d399;
+    --stale: #fbbf24;
+    --sensor: #fb923c;
+    --down: #f87171;
+    --unavailable: #94a3b8;
+    --sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--sans);
+    background:
+      radial-gradient(1100px 620px at 50% -12%, rgba(45, 212, 191, 0.09), transparent 62%),
+      radial-gradient(900px 560px at 88% 4%, rgba(96, 165, 250, 0.06), transparent 58%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .page {
+    width: 100%;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: clamp(18px, 4.6vw, 34px) clamp(18px, 5vw, 30px) 34px;
+  }
+  @media (min-width: 720px) {
+    body { padding: 26px 0; }
+    .page {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  /* ---------- 顶部横幅 ---------- */
+  .banner {
+    display: none;
+    margin: 0 0 20px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.55;
+    letter-spacing: 0.02em;
+  }
+  .banner.show { display: block; }
+  .banner.offline {
+    color: #fecaca;
+    background: rgba(127, 29, 29, 0.32);
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    box-shadow: 0 0 26px rgba(248, 113, 113, 0.1);
+  }
+  .banner.sim {
+    color: #a5f3fc;
+    background: rgba(8, 51, 68, 0.5);
+    border: 1px dashed rgba(34, 211, 238, 0.6);
+  }
+  .banner strong { letter-spacing: 0.08em; }
+
+  /* ---------- 页头 ---------- */
+  .mastohead { padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .mast-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .mast-left {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.24em;
+    color: #dbe8f4; white-space: nowrap;
+  }
+  .mast-right {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.18em;
+    color: var(--dim); white-space: nowrap;
+  }
+  .kicker {
+    margin-top: clamp(24px, 7vw, 34px);
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.28em;
+    color: var(--dim);
+  }
+  h1 {
+    margin: 10px 0 8px;
+    font-size: clamp(26px, 7.4vw, 32px);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #f4f9ff;
+  }
+  .subtitle { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+  .status-line {
+    margin-top: 20px;
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12.5px; letter-spacing: 0.02em;
+  }
+  .badge { display: inline-flex; align-items: center; gap: 9px; color: #a9bccb; transition: color 0.3s ease; }
+  .badge .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ok); box-shadow: 0 0 12px var(--ok);
+    flex: none;
+  }
+  .badge.ok .dot { background: var(--ok); box-shadow: 0 0 12px rgba(52, 211, 153, 0.8); }
+  .badge.stale { color: #d6c28b; }
+  .badge.stale .dot { background: var(--stale); box-shadow: 0 0 12px rgba(251, 191, 36, 0.8); }
+  .badge.sensor { color: #e0b189; }
+  .badge.sensor .dot { background: var(--sensor); box-shadow: 0 0 12px rgba(251, 146, 60, 0.8); }
+  .badge.down { color: #e8a3a3; }
+  .badge.down .dot { background: var(--down); box-shadow: 0 0 12px rgba(248, 113, 113, 0.85); }
+  .badge.unavailable { color: #b7c2cf; }
+  .badge.unavailable .dot { background: var(--unavailable); box-shadow: 0 0 12px rgba(148, 163, 184, 0.7); }
+  .badge .pulse { animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
+  .status-reason {
+    display: none;
+    margin-top: 8px;
+    font-size: 11px; line-height: 1.55; color: var(--stale);
+    letter-spacing: 0.01em;
+  }
+  .status-reason.show { display: block; }
+
+  /* ---------- 数据区块 ---------- */
+  .block { padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .block:last-of-type { border-bottom: none; }
+  .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .block-title { font-size: 13px; color: #d3e1ee; letter-spacing: 0.04em; }
+  .block-kicker {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.2em;
+    color: var(--dim); white-space: nowrap;
+  }
+
+  /* ---------- 大数值 + 迷你曲线 ---------- */
+  .metric-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .metric-main { min-width: 0; flex: 1 1 auto; }
+  .metric-value {
+    font-family: var(--sans);
+    font-size: clamp(56px, 17.2vw, 76px);
+    font-weight: 200;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    transition: opacity 0.3s ease;
+  }
+  .temp-block .metric-value { color: #eafdff; text-shadow: 0 0 40px rgba(94, 234, 212, 0.24); }
+  .humi-block .metric-value { color: #e9f3ff; text-shadow: 0 0 40px rgba(96, 165, 250, 0.22); }
+  .unit {
+    font-size: clamp(16px, 4.6vw, 20px);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: #8ba3b8;
+    margin-left: 7px;
+  }
+  .range {
+    margin-top: 13px;
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .range b { color: #93aabf; font-weight: 500; }
+  .range .sep { opacity: 0.45; }
+  .spark { width: min(40%, 190px); height: 58px; flex: 0 0 auto; overflow: visible; }
+  .spark .spark-line { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .spark-empty { stroke: currentColor; stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.35; }
+
+  /* ---------- 趋势 ---------- */
+  .legend {
+    display: flex; align-items: center; gap: 20px;
+    margin: 0 0 10px;
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em;
+    color: var(--dim);
+  }
+  .legend .lg { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { display: inline-block; width: 16px; height: 1.5px; border-radius: 2px; background: var(--teal); }
+  .legend .lg-humi i { background: var(--blue); }
+  .trend { width: 100%; height: auto; display: block; }
+  .trend .grid { stroke: #24384a; stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.75; }
+  .trend .grid-v { stroke: #1b2b3a; stroke-width: 1; stroke-dasharray: 2 6; opacity: 0.6; }
+  .trend .line-temp {
+    fill: none; stroke: var(--teal); stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 7px rgba(94, 234, 212, 0.35));
+  }
+  .trend .line-humi {
+    fill: none; stroke: var(--blue); stroke-width: 1.6;
+    stroke-linecap: round; stroke-linejoin: round; opacity: 0.95;
+    filter: drop-shadow(0 0 7px rgba(96, 165, 250, 0.3));
+  }
+  .trend .axis-label { fill: #556b7f; font-size: 10px; font-family: var(--mono); letter-spacing: 0.04em; }
+  .trend .axis-note { fill: #4b6073; font-size: 9.5px; font-family: var(--mono); letter-spacing: 0.06em; }
+  .trend .hint { fill: #4d6275; font-size: 11px; }
+
+  /* ---------- 信息网格 ---------- */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px; }
+  .info-item .k {
+    margin-bottom: 7px;
+    font-size: 10px; letter-spacing: 0.1em; color: var(--dim);
+    font-family: var(--mono);
+  }
+  .info-item .v {
+    font-size: 13.5px; color: #dbe8f4; letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+  }
+  .info-item .v.mono { font-family: var(--mono); font-size: 12.5px; }
+  .info-item .v.state-sensor { color: var(--sensor); }
+  .info-item .v.state-down { color: var(--down); }
+  .info-item .v.state-stale { color: var(--stale); }
+  .info-item .v.state-ok { color: #9fe8cd; }
+  .info-item .v.state-unavailable { color: var(--unavailable); }
+
+  /* ---------- 校时 ---------- */
+  .sync-btn {
+    width: 100%;
+    padding: 16px 18px;
+    background: rgba(20, 52, 60, 0.42);
+    border: 1px solid rgba(94, 234, 212, 0.5);
+    border-radius: 6px;
+    color: #8ff2dd;
+    font-family: var(--sans);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .sync-btn:hover:not(:disabled) {
+    background: rgba(20, 70, 72, 0.55);
+    border-color: rgba(94, 234, 212, 0.8);
+    box-shadow: 0 0 26px rgba(45, 212, 191, 0.14);
+  }
+  .sync-btn:active:not(:disabled) { background: rgba(16, 60, 62, 0.7); }
+  .sync-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .sync-msg {
+    margin-top: 12px;
+    min-height: 18px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.65;
+    letter-spacing: 0.02em;
+    color: var(--dim);
+  }
+  .sync-msg.pending { color: #7dd3fc; }
+  .sync-msg.success { color: #5eead4; }
+  .sync-msg.fail { color: #f87171; }
+
+  /* ---------- 页脚 ---------- */
+  .footer { padding-top: 24px; text-align: center; }
+  .footer-line {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.24em;
+    color: #45596c;
+  }
+
+  /* ---------- 旧数据 / 服务不可用 ---------- */
+  body.old-data .metric-value { opacity: 0.42; }
+  body.old-data .info-item .v { opacity: 0.55; }
+  body.old-data .spark, body.old-data .trend { opacity: 0.5; }
+
+  @media (max-width: 380px) {
+    .metric-value { font-size: 52px; }
+    .spark { width: 40%; height: 52px; }
+    .info-grid { gap: 16px 12px; }
+    .info-item .v { font-size: 12.5px; }
+    .mast-right { letter-spacing: 0.12em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .badge .pulse { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div id="offlineBanner" class="banner offline" role="alert">
+    <strong>服务不可用</strong> · 无法连接上位机（网关已停止或网络断开）。当前显示最后一次成功获取的数据，可能已过期，不是实时数据。<span id="offlineSince"></span>
+  </div>
+  <div id="simBanner" class="banner sim">
+    <strong>SIMULATE</strong> · 虚拟开发板演示（无真实硬件），数据由模拟板按协议生成，不能替代真机验收。
+  </div>
+
+  <header class="mastohead">
+    <div class="mast-row">
+      <span class="mast-left">ENV / STATION</span>
+      <span class="mast-right">STM32 · DHT11</span>
+    </div>
+    <div class="kicker">LOCAL ENVIRONMENT TELEMETRY</div>
+    <h1>感知此刻的环境</h1>
+    <p class="subtitle">温度与湿度，来自开发板的实时测量。</p>
+    <div class="status-line">
+      <span id="statusBadge" class="badge ok" role="status" aria-live="polite">
+        <span class="dot"></span><span id="statusText">实时连接 · 每秒刷新</span>
+      </span>
+    </div>
+    <div id="statusReason" class="status-reason"></div>
+  </header>
+
+  <!-- 温度 -->
+  <section class="block temp-block">
+    <div class="block-head">
+      <span class="block-title">环境温度</span>
+      <span class="block-kicker">TEMPERATURE</span>
+    </div>
+    <div class="metric-row">
+      <div class="metric-main">
+        <span id="tempValue" class="metric-value">--.-</span><span class="unit">°C</span>
+        <div class="range">
+          <span>MIN <b id="tempMin">--.-</b></span>
+          <span class="sep">/</span>
+          <span>MAX <b id="tempMax">--.-</b></span>
+        </div>
+      </div>
+      <svg id="tempSpark" class="spark" viewBox="0 0 140 58" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <!-- 湿度 -->
+  <section class="block humi-block">
+    <div class="block-head">
+      <span class="block-title">相对湿度</span>
+      <span class="block-kicker">HUMIDITY</span>
+    </div>
+    <div class="metric-row">
+      <div class="metric-main">
+        <span id="humiValue" class="metric-value">--.-</span><span class="unit">%RH</span>
+        <div class="range">
+          <span>MIN <b id="humiMin">--.-</b></span>
+          <span class="sep">/</span>
+          <span>MAX <b id="humiMax">--.-</b></span>
+        </div>
+      </div>
+      <svg id="humiSpark" class="spark" viewBox="0 0 140 58" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <!-- 趋势 -->
+  <section class="block">
+    <div class="block-head">
+      <span class="block-title">环境趋势</span>
+      <span class="block-kicker">180 SAMPLES</span>
+    </div>
+    <div class="legend">
+      <span class="lg lg-temp"><i></i>温度 °C</span>
+      <span class="lg lg-humi"><i></i>湿度 %RH</span>
+    </div>
+    <svg id="trendChart" class="trend" viewBox="0 0 600 230" preserveAspectRatio="none" aria-label="温湿度趋势曲线"></svg>
+  </section>
+
+  <!-- 信息 -->
+  <section class="block">
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="k">电脑收到数据的时间</div>
+        <div class="v mono" id="recvTime">--:--:--</div>
+      </div>
+      <div class="info-item">
+        <div class="k">采集序号</div>
+        <div class="v mono" id="seqValue">--</div>
+      </div>
+      <div class="info-item">
+        <div class="k">传感器状态</div>
+        <div class="v" id="sensorState">等待数据</div>
+      </div>
+      <div class="info-item">
+        <div class="k">数据时效</div>
+        <div class="v" id="dataAge">--</div>
+      </div>
+      <div class="info-item">
+        <div class="k">设备时间（板载时钟）</div>
+        <div class="v mono" id="deviceTime">--</div>
+      </div>
+      <div class="info-item">
+        <div class="k">缓存样本数</div>
+        <div class="v mono" id="sampleCount">0 / 180</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 校时 -->
+  <section class="block">
+    <button class="sync-btn" id="syncBtn" type="button">使用上位机时间校准开发板</button>
+    <div class="sync-msg" id="syncMsg">点击后把电脑本地时间写入开发板；只有收到 TIME,OK 才算成功。</div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-line">SERIAL TO WEB · LOCAL NETWORK · 115200 BPS</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var STATUS = {
+    OK:           { line: "实时连接 · 每秒刷新",        sensor: "采集正常",   cls: "ok" },
+    STALE:        { line: "数据已过期 · 显示最后已知值", sensor: "过期",       cls: "stale" },
+    SENSOR_ERR:   { line: "传感器异常 · 保留上次读数",   sensor: "传感器异常", cls: "sensor" },
+    DISCONNECTED: { line: "串口断开 · 后台自动重连",     sensor: "断开",       cls: "down" },
+    UNAVAILABLE:  { line: "服务不可用 · 显示最后一次数据", sensor: "服务不可用", cls: "unavailable" }
+  };
+  var STALE_AFTER = 7;  // 与上位机 / 规格一致：>7 s 无有效 ENV 判定过期
+
+  var state = null;          // 最近一次成功获取的 /api/state
+  var serviceDown = false;   // 本轮 fetch 是否失败
+  var lastGoodAt = null;     // 最近一次成功获取的浏览器时间
+  var pollTimer = null;
+  var syncJob = { active: false, targetId: null, startedAt: 0 };
+
+  /* ---------------- 工具 ---------------- */
+  function isNum(value) {
+    return typeof value === "number" && isFinite(value);
+  }
+  function fmt(value, digits) {
+    return isNum(value) ? value.toFixed(digits === undefined ? 1 : digits) : "--.-";
+  }
+  function fmtClock(epochSeconds) {
+    if (!isNum(epochSeconds)) return "--:--:--";
+    var d = new Date(epochSeconds * 1000);
+    return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) {
+      return (n < 10 ? "0" : "") + n;
+    }).join(":");
+  }
+  function setStatus(cls, line, pulse) {
+    var badge = $("statusBadge");
+    badge.className = "badge " + cls;
+    badge.innerHTML = '<span class="dot' + (pulse ? " pulse" : "") + '"></span><span id="statusText"></span>';
+    $("statusText").textContent = line;
+  }
+  function setStatusReason(text) {
+    var el = $("statusReason");
+    if (text) { el.textContent = "原因：" + text; el.classList.add("show"); }
+    else { el.textContent = ""; el.classList.remove("show"); }
+  }
+  function setStateClass(el, cls) {
+    el.classList.remove("state-ok", "state-stale", "state-sensor", "state-down", "state-unavailable");
+    if (cls) el.classList.add("state-" + cls);
+  }
+
+  /* ---------------- HTTP ---------------- */
+  function fetchJSON(url, options, timeoutMs) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, timeoutMs || 2500);
+    var opts = Object.assign({ cache: "no-store", signal: controller.signal }, options || {});
+    return fetch(url, opts)
+      .then(function (response) {
+        return response.json().catch(function () { return null; }).then(function (body) {
+          return { status: response.status, ok: response.ok, body: body };
+        });
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  /* ---------------- 迷你曲线 ---------------- */
+  function sparkSVG(values, color) {
+    var W = 140, H = 58, pad = 5;
+    var nums = [];
+    for (var i = 0; i < values.length; i++) if (isNum(values[i])) nums.push(values[i]);
+    if (nums.length < 2) {
+      return '<line class="spark-empty" x1="' + pad + '" y1="' + (H / 2) + '" x2="' + (W - pad) + '" y2="' + (H / 2) + '" style="color:' + color + '"/>';
+    }
+    var min = nums[0], max = nums[0];
+    for (var j = 1; j < nums.length; j++) {
+      if (nums[j] < min) min = nums[j];
+      if (nums[j] > max) max = nums[j];
+    }
+    if (max - min < 1e-6) { max += 0.5; min -= 0.5; }
+    var room = (max - min) * 0.16;
+    min -= room; max += room;
+    var span = max - min;
+    var points = [];
+    for (var k = 0; k < nums.length; k++) {
+      var x = pad + (W - pad * 2) * k / (nums.length - 1);
+      var y = pad + (H - pad * 2) * (1 - (nums[k] - min) / span);
+      points.push(x.toFixed(1) + "," + y.toFixed(1));
+    }
+    return '<polyline class="spark-line" points="' + points.join(" ") +
+           '" stroke="' + color + '" style="filter:drop-shadow(0 0 5px ' + color + '55)"/>';
+  }
+
+  /* ---------------- 趋势双曲线（各曲线独立量程） ---------------- */
+  function trendSVG(history) {
+    var W = 600, H = 230, padL = 2, padR = 2, padT = 8, padB = 30;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var parts = [];
+
+    // 网格：横向虚线 + 纵向细虚线
+    for (var g = 0; g <= 3; g++) {
+      var gy = padT + innerH * g / 3;
+      parts.push('<line class="grid" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '"/>');
+    }
+    for (var v = 1; v <= 4; v++) {
+      var gx = padL + innerW * v / 5;
+      parts.push('<line class="grid-v" x1="' + gx.toFixed(1) + '" y1="' + padT + '" x2="' + gx.toFixed(1) + '" y2="' + (padT + innerH) + '"/>');
+    }
+
+    if (!history || history.length < 2) {
+      parts.push('<text class="hint" x="' + (W / 2) + '" y="' + (padT + innerH / 2) + '" text-anchor="middle">等待串口样本…</text>');
+      return parts.join("");
+    }
+
+    function series(key, className) {
+      var pairs = [];   // [index, value]
+      var min = null, max = null;
+      for (var i = 0; i < history.length; i++) {
+        var value = Number(history[i][key]);
+        if (!isFinite(value)) continue;
+        pairs.push([i, value]);
+        if (min === null || value < min) min = value;
+        if (max === null || value > max) max = value;
+      }
+      if (pairs.length < 2) return "";
+      if (max - min < 1e-6) { max += 0.5; min -= 0.5; }
+      var room = (max - min) * 0.14;
+      min -= room; max += room;
+      var span = max - min;
+      var points = [];
+      for (var p = 0; p < pairs.length; p++) {
+        var x = padL + innerW * pairs[p][0] / (history.length - 1);
+        var y = padT + innerH * (1 - (pairs[p][1] - min) / span);
+        points.push(x.toFixed(1) + "," + y.toFixed(1));
+      }
+      return '<polyline class="' + className + '" points="' + points.join(" ") + '"/>';
+    }
+
+    parts.push(series("temp", "line-temp"));
+    parts.push(series("humi", "line-humi"));
+
+    // 横轴：起始 / 结束时间 + 中间“各曲线独立量程”
+    var startTime = fmtClock(history[0].recv_epoch);
+    var endTime = fmtClock(history[history.length - 1].recv_epoch);
+    var baseY = H - 8;
+    parts.push('<text class="axis-label" x="' + padL + '" y="' + baseY + '" text-anchor="start">' + startTime + "</text>");
+    parts.push('<text class="axis-note" x="' + (W / 2) + '" y="' + baseY + '" text-anchor="middle">各曲线独立量程</text>');
+    parts.push('<text class="axis-label" x="' + (W - padR) + '" y="' + baseY + '" text-anchor="end">' + endTime + "</text>");
+    return parts.join("");
+  }
+
+  /* ---------------- 校时文案 ---------------- */
+  function setSyncMessage(cls, text) {
+    var el = $("syncMsg");
+    el.className = "sync-msg" + (cls ? " " + cls : "");
+    el.textContent = text;
+  }
+  function finishSync(ok, text) {
+    syncJob.active = false;
+    syncJob.targetId = null;
+    $("syncBtn").disabled = false;
+    setSyncMessage(ok ? "success" : "fail", text);
+  }
+  function renderSyncIdle() {
+    if (syncJob.active) return;
+    var sync = state && state.sync;
+    var last = sync && sync.last;
+    if (last && last.ok === true) {
+      setSyncMessage("success", "开发板已确认校时成功：" + (last.device_time || last.at || "--"));
+    } else if (last && last.ok === false) {
+      setSyncMessage("fail", "校时失败：" + (last.reason || "未知原因"));
+    } else {
+      setSyncMessage("", "点击后把电脑本地时间写入开发板；只有收到 TIME,OK 才算成功。");
+    }
+  }
+  function resolveSync() {
+    if (!syncJob.active) return;
+    var sync = state && state.sync;
+    if (!sync) return;
+    var last = sync.last;
+    if (!sync.pending && syncJob.targetId !== null && last && last.id === syncJob.targetId) {
+      if (last.ok === true) {
+        finishSync(true, "开发板已确认校时成功：" + (last.device_time || last.at || "--"));
+      } else {
+        finishSync(false, "校时失败：" + (last.reason || "TIME,ERR（开发板拒绝）"));
+      }
+    } else if (Date.now() - syncJob.startedAt > 15000) {
+      finishSync(false, "校时失败：等待开发板应答超时（15 s）");
+    }
+  }
+  function requestSync() {
+    if (syncJob.active) return;
+    syncJob.active = true;
+    syncJob.targetId = null;
+    syncJob.startedAt = Date.now();
+    $("syncBtn").disabled = true;
+    setSyncMessage("pending", "排队中…（发送 POST /api/sync）");
+    fetchJSON("/api/sync", { method: "POST" }, 4000)
+      .then(function (result) {
+        if (!result || !result.body || result.status !== 202 || result.body.accepted !== true ||
+            typeof result.body.id !== "number") {
+          var reason = (result && result.body && result.body.reason) ? result.body.reason
+                     : (result ? "HTTP " + result.status : "无法连接上位机");
+          finishSync(false, "校时失败：" + reason);
+          return;
+        }
+        syncJob.targetId = result.body.id;
+        setSyncMessage("pending", "排队中…（已受理 #" + result.body.id + "，等待开发板 TIME 应答）");
+      })
+      .catch(function () {
+        finishSync(false, "校时失败：无法连接上位机（服务不可用）");
+      });
+  }
+  $("syncBtn").addEventListener("click", requestSync);
+
+  /* ---------------- 数据时效文案 ---------------- */
+  function ageText(status) {
+    if (serviceDown) return "服务不可用";
+    if (!status || !status.code) return "--";
+    if (status.code === "DISCONNECTED") return "已断开";
+    var age = status.last_env_age_s;
+    if (!isNum(age)) return "等待数据";
+    if (status.code === "STALE") {
+      return "已过期 " + Math.max(0, Math.round(age - STALE_AFTER)) + " 秒";
+    }
+    return Math.max(0, Math.floor(age)) + " 秒前";
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  function render() {
+    if (!state) return;
+    document.body.classList.remove("old-data");
+    $("offlineBanner").classList.remove("show");
+    $("offlineSince").textContent = "";
+
+    var status = state.status || {};
+    var meta = STATUS[status.code] || STATUS.UNAVAILABLE;
+    setStatus(meta.cls, meta.line, false);
+    setStatusReason(status.code === "OK" ? "" : (status.reason || ""));
+
+    var sample = state.sample;
+    var history = state.history || [];
+
+    if (sample) {
+      $("tempValue").textContent = fmt(sample.temp, 1);
+      $("humiValue").textContent = fmt(sample.humi, 1);
+      $("recvTime").textContent = sample.recv_time || "--:--:--";
+      $("seqValue").textContent = (sample.seq === undefined || sample.seq === null) ? "--" : sample.seq;
+      $("deviceTime").textContent = sample.device_time || "--";
+    } else {
+      $("tempValue").textContent = "--.-";
+      $("humiValue").textContent = "--.-";
+      $("recvTime").textContent = "--:--:--";
+      $("seqValue").textContent = "--";
+      $("deviceTime").textContent = "--";
+    }
+
+    // MIN / MAX（来自当前 180 样本缓存）
+    var temps = [], humis = [];
+    for (var i = 0; i < history.length; i++) {
+      if (isNum(history[i].temp)) temps.push(history[i].temp);
+      if (isNum(history[i].humi)) humis.push(history[i].humi);
+    }
+    function extremes(values) {
+      if (!values.length) return null;
+      var min = values[0], max = values[0];
+      for (var j = 1; j < values.length; j++) {
+        if (values[j] < min) min = values[j];
+        if (values[j] > max) max = values[j];
+      }
+      return { min: min, max: max };
+    }
+    var tempRange = extremes(temps), humiRange = extremes(humis);
+    $("tempMin").textContent = tempRange ? fmt(tempRange.min, 1) : "--.-";
+    $("tempMax").textContent = tempRange ? fmt(tempRange.max, 1) : "--.-";
+    $("humiMin").textContent = humiRange ? fmt(humiRange.min, 1) : "--.-";
+    $("humiMax").textContent = humiRange ? fmt(humiRange.max, 1) : "--.-";
+
+    // 迷你曲线（最近 60 个样本）
+    var recent = history.slice(-60);
+    var recentTemps = [], recentHumis = [];
+    for (var r = 0; r < recent.length; r++) {
+      if (isNum(recent[r].temp)) recentTemps.push(recent[r].temp);
+      if (isNum(recent[r].humi)) recentHumis.push(recent[r].humi);
+    }
+    $("tempSpark").innerHTML = sparkSVG(recentTemps, "#5eead4");
+    $("humiSpark").innerHTML = sparkSVG(recentHumis, "#60a5fa");
+
+    // 双曲线趋势
+    $("trendChart").innerHTML = trendSVG(history);
+
+    // 信息行
+    var stateEl = $("sensorState");
+    stateEl.textContent = meta.sensor;
+    setStateClass(stateEl, meta.cls);
+    $("dataAge").textContent = ageText(status);
+    $("sampleCount").textContent = history.length + " / 180";
+
+    // 模拟模式标记
+    $("simBanner").classList.toggle("show", !!state.simulate);
+
+    resolveSync();
+    renderSyncIdle();
+  }
+
+  function renderServiceDown() {
+    document.body.classList.add("old-data");
+    $("offlineBanner").classList.add("show");
+    if (lastGoodAt) {
+      $("offlineSince").textContent = "（最后成功获取：" +
+        new Date(lastGoodAt).toLocaleTimeString("zh-CN", { hour12: false }) + "）";
+    }
+    setStatus("unavailable", STATUS.UNAVAILABLE.line, true);
+    setStatusReason("");
+    if (state) {
+      var stateEl = $("sensorState");
+      stateEl.textContent = "服务不可用";
+      setStateClass(stateEl, "unavailable");
+      $("dataAge").textContent = "服务不可用";
+      // 保留最后一次成功数据，不伪造任何新数值
+    } else {
+      $("tempValue").textContent = "--.-";
+      $("humiValue").textContent = "--.-";
+      $("tempMin").textContent = "--.-";
+      $("tempMax").textContent = "--.-";
+      $("humiMin").textContent = "--.-";
+      $("humiMax").textContent = "--.-";
+      $("recvTime").textContent = "--:--:--";
+      $("seqValue").textContent = "--";
+      $("deviceTime").textContent = "--";
+      $("sampleCount").textContent = "0 / 180";
+      $("tempSpark").innerHTML = sparkSVG([], "#5eead4");
+      $("humiSpark").innerHTML = sparkSVG([], "#60a5fa");
+      $("trendChart").innerHTML = trendSVG([]);
+      $("sensorState").textContent = "服务不可用";
+      setStateClass($("sensorState"), "unavailable");
+      $("dataAge").textContent = "服务不可用";
+      $("simBanner").classList.remove("show");
+    }
+    if (syncJob.active && syncJob.targetId === null && Date.now() - syncJob.startedAt > 6000) {
+      finishSync(false, "校时失败：无法连接上位机（服务不可用）");
+    } else if (syncJob.active && Date.now() - syncJob.startedAt > 15000) {
+      finishSync(false, "校时失败：等待开发板应答超时（15 s）");
+    }
+  }
+
+  /* ---------------- 轮询 ---------------- */
+  function tick() {
+    fetchJSON("/api/state", null, 2500)
+      .then(function (result) {
+        if (!result || !result.ok || !result.body) {
+          throw new Error("HTTP " + (result ? result.status : "?"));
+        }
+        state = result.body;
+        serviceDown = false;
+        lastGoodAt = Date.now();
+        render();
+      })
+      .catch(function () {
+        serviceDown = true;
+        renderServiceDown();
+      })
+      .finally(function () {
+        pollTimer = setTimeout(tick, 1000);
+      });
+  }
+
+  // 页面切回前台立即刷新
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") {
+      if (pollTimer) clearTimeout(pollTimer);
+      tick();
+    }
+  });
+
+  tick();
+})();
+</script>
+</body>
+</html>

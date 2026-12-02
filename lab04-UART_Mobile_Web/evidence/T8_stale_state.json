@@ -1,0 +1,82 @@
+﻿{
+    "server_now":  "2026-12-01 15:13:48",
+    "mode":  "serial",
+    "simulate":  false,
+    "serial":  {
+                   "open":  true,
+                   "port":  "COM3",
+                   "baud":  115200,
+                   "last_rx_age_s":  1.46
+               },
+    "status":  {
+                   "code":  "STALE",
+                   "fresh":  false,
+                   "stale":  true,
+                   "sensor_ok":  false,
+                   "reason":  "超过 7 s 未收到有效 ENV",
+                   "last_env_age_s":  21.59
+               },
+    "sample":  {
+                   "seq":  3,
+                   "device_time":  "2026-12-01 15:09:26",
+                   "temp":  26.0,
+                   "humi":  99.0,
+                   "recv_time":  "15:13:26",
+                   "recv_epoch":  1796109206.828
+               },
+    "history":  [
+                    {
+                        "seq":  1,
+                        "temp":  25.0,
+                        "humi":  93.0,
+                        "device_time":  "2026-12-01 15:09:22",
+                        "recv_epoch":  1796109145.103
+                    },
+                    {
+                        "seq":  2,
+                        "temp":  25.0,
+                        "humi":  80.0,
+                        "device_time":  "2026-12-01 15:09:24",
+                        "recv_epoch":  1796109147.119
+                    },
+                    {
+                        "seq":  3,
+                        "temp":  25.0,
+                        "humi":  79.0,
+                        "device_time":  "2026-12-01 15:09:26",
+                        "recv_epoch":  1796109149.172
+                    },
+                    {
+                        "seq":  1,
+                        "temp":  25.0,
+                        "humi":  79.0,
+                        "device_time":  "2026-12-01 15:09:22",
+                        "recv_epoch":  1796109202.993
+                    },
+                    {
+                        "seq":  2,
+                        "temp":  26.0,
+                        "humi":  99.0,
+                        "device_time":  "2026-12-01 15:09:24",
+                        "recv_epoch":  1796109205.012
+                    },
+                    {
+                        "seq":  3,
+                        "temp":  26.0,
+                        "humi":  99.0,
+                        "device_time":  "2026-12-01 15:09:26",
+                        "recv_epoch":  1796109206.828
+                    }
+                ],
+    "sync":  {
+                 "pending":  false,
+                 "id":  0,
+                 "last":  null
+             },
+    "boot":  {
+                 "fw":  "NetEnv_Lab v1.0",
+                 "build":  "Dec  1 2026 15:12:06",
+                 "recv_time":  "15:13:22"
+             },
+    "build":  "NetEnv_Lab"
+}

@@ -1,0 +1,57 @@
+﻿{
+    "server_now":  "2026-12-01 15:19:26",
+    "mode":  "serial",
+    "simulate":  false,
+    "serial":  {
+                   "open":  true,
+                   "port":  "COM3",
+                   "baud":  115200,
+                   "last_rx_age_s":  0.55
+               },
+    "status":  {
+                   "code":  "OK",
+                   "fresh":  true,
+                   "stale":  false,
+                   "sensor_ok":  true,
+                   "reason":  "",
+                   "last_env_age_s":  0.55
+               },
+    "sample":  {
+                   "seq":  38,
+                   "device_time":  "2026-12-01 15:19:25",
+                   "temp":  25.0,
+                   "humi":  55.0,
+                   "recv_time":  "15:19:26",
+                   "recv_epoch":  1796109566.378
+               },
+    "history":  [
+                    {
+                        "seq":  36,
+                        "temp":  25.0,
+                        "humi":  55.0,
+                        "device_time":  "2026-12-01 15:19:21",
+                        "recv_epoch":  1796109562.338
+                    },
+                    {
+                        "seq":  37,
+                        "temp":  25.0,
+                        "humi":  55.0,
+                        "device_time":  "2026-12-01 15:19:23",
+                        "recv_epoch":  1796109564.359
+                    },
+                    {
+                        "seq":  38,
+                        "temp":  25.0,
+                        "humi":  55.0,
+                        "device_time":  "2026-12-01 15:19:25",
+                        "recv_epoch":  1796109566.378
+                    }
+                ],
+    "sync":  {
+                 "pending":  false,
+                 "id":  0,
+                 "last":  null
+             },
+    "boot":  null,
+    "build":  "NetEnv_Lab"
+}
